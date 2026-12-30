@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>签到导航</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#fff; --txt:#1f2328; --sub:#6b7280;
+    --line:#e5e7eb; --pri:#2563eb; --pri2:#1d4ed8; --ok:#16a34a; --danger:#dc2626; --warn:#d97706;
+    --mark:#fde68a;
+  }
+  body.dark{
+    --bg:#14161c; --card:#1e2128; --txt:#e6e8ec; --sub:#9aa1ad;
+    --line:#2e333d; --pri:#3b82f6; --pri2:#60a5fa; --ok:#4ade80; --danger:#f87171; --warn:#fbbf24;
+    --mark:#78350f;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+       background:var(--bg);color:var(--txt);padding:12px;max-width:880px;margin:0 auto}
+  h1{font-size:19px;margin:2px 0 6px;white-space:pre-line;text-align:left}
+  .subbar{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+  .badge{font-size:11.5px;color:var(--sub);border:1px solid var(--line);
+         background:var(--card);padding:2px 8px;border-radius:999px}
+  button.mini{padding:4px 8px;font-size:12px}
+  .searchbar{margin-bottom:10px}
+  .searchbar input{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;
+        font-size:13.5px;background:var(--card);color:var(--txt);outline:none}
+  .searchbar input:focus{border-color:var(--pri)}
+  .toolbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+  button{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--txt);
+         padding:6px 10px;border-radius:8px;font-size:13px}
+  button:hover{border-color:var(--pri);color:var(--pri)}
+  button:disabled{opacity:.35;cursor:default}
+  button.primary{background:var(--pri);color:#fff;border-color:var(--pri)}
+  button.primary:hover{background:var(--pri2);color:#fff}
+  button.danger{color:var(--danger);border-color:#fca5a5}
+  body.dark button.danger{border-color:#7f1d1d}
+  .group{margin-bottom:14px}
+  .group-head{display:flex;align-items:center;gap:8px;padding:6px 8px;cursor:pointer;
+        font-weight:600;font-size:14px;border-bottom:1px solid var(--line);margin-bottom:8px}
+  .group-head .arrow{font-size:12px;color:var(--sub);transition:transform .15s;display:inline-block}
+  .group-head.collapsed .arrow{transform:rotate(-90deg)}
+  .group-head .count{font-size:11.5px;color:var(--sub);font-weight:400}
+  .group-tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .group-tools button{padding:5px 9px;font-size:12px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;
+        display:flex;flex-direction:column;gap:6px;position:relative}
+  .card.hidden-card{border-style:dashed;background:var(--card)}
+  .card.grave-card{opacity:.75;border-style:dashed}
+  .card-head{display:flex;align-items:flex-start;gap:5px}
+  .card-head .name{flex:1;font-weight:600;font-size:14px;word-break:break-all}
+  .sort-ops{display:flex;gap:4px}
+  .sort-ops button{padding:1px 5px;font-size:11px;border-radius:6px;line-height:1.4}
+  .card .desc{font-size:11.5px;color:var(--sub);word-break:break-all;line-height:1.45}
+  .card .aff{font-size:11px;color:var(--ok);word-break:break-all}
+  .card .hidden-tag{font-size:10.5px;color:var(--warn)}
+  .card .meta{font-size:10.5px;color:var(--sub);margin-top:2px}
+  .card .ops{display:flex;gap:5px;margin-top:auto}
+  .card .ops button{flex:1;padding:5px 6px;font-size:12px}
+  .go{display:block;text-align:center;text-decoration:none;background:var(--pri);color:#fff;
+      padding:7px;border-radius:8px;font-size:13px;font-weight:600}
+  .go:hover{background:var(--pri2)}
+  .empty{color:var(--sub);text-align:center;padding:32px 0;font-size:13px}
+  dialog{border:none;border-radius:12px;padding:0;width:min(520px,92vw);
+         box-shadow:0 10px 40px rgba(0,0,0,.25);background:var(--card);color:var(--txt)}
+  dialog::backdrop{background:rgba(0,0,0,.4)}
+  .dlg-head{padding:12px 14px;font-weight:600;font-size:14px;border-bottom:1px solid var(--line)}
+  .dlg-body{padding:14px;display:flex;flex-direction:column;gap:8px}
+  .dlg-body label{font-size:12px;color:var(--sub)}
+  .dlg-body input,.dlg-body textarea{width:100%;padding:8px 10px;border:1px solid var(--line);
+        border-radius:8px;font-size:13.5px;font-family:inherit;background:var(--bg);color:var(--txt)}
+  .dlg-body textarea{min-height:80px;resize:vertical}
+  .dlg-body .check{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--txt)}
+  .dlg-body .check input{width:auto}
+  .dlg-foot{padding:10px 14px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+  .hint{font-size:11.5px;color:var(--sub);line-height:1.55}
+  .glist{display:flex;flex-direction:column;gap:5px;max-height:260px;overflow:auto}
+  .grow{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+  .grow .gname{flex:1;font-size:13px;word-break:break-all}
+  .grow button{padding:3px 7px;font-size:11.5px}
+  mark{background:var(--mark);color:inherit;padding:0 1px;border-radius:2px}
+  .warn-bar{background:#fef3c7;color:#92400e;border:1px solid #fcd34d;border-radius:8px;
+        padding:7px 10px;font-size:12.5px;line-height:1.5;margin:0 0 8px}
+  body.dark .warn-bar{background:#3b2f10;color:#fcd34d;border-color:#78350f}
+  .card.failed-card{border-color:var(--danger);background:rgba(220,38,38,.06)}
+  body.dark .card.failed-card{background:rgba(248,113,113,.12)}
+  .card .checkin-tag{align-self:flex-end;font-size:13px;font-weight:700;padding:2px 8px;
+        border-radius:999px;background:rgba(22,163,74,.10);color:var(--ok)}
+  body.dark .card .checkin-tag{background:rgba(74,222,128,.14)}
+  .checkin-tag{cursor:pointer}
+  .card:not(.failed-mini) .checkin-tag.failed{color:var(--danger);background:rgba(220,38,38,.10)}
+  body.dark .card:not(.failed-mini) .checkin-tag.failed{background:rgba(248,113,113,.14)}
+  .failed-mini{padding:7px 9px;gap:4px;cursor:pointer}
+  .failed-mini .name{font-size:12.5px;font-weight:600;word-break:break-all}
+  .failed-mini .checkin-tag{display:inline-block;align-self:flex-start;padding:0;background:transparent;
+        font-size:12.5px;font-weight:600;color:var(--danger)}
+  body.dark .failed-mini .checkin-tag{background:transparent}
+  .transfer-row{display:flex;gap:8px;margin-top:2px}
+  .transfer-row button{flex:1}
+  .update-box{margin-top:8px;display:flex;flex-direction:column;gap:4px}
+  @media (max-width:420px){
+    body{padding:10px}
+    .grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<div id="storageWarn" class="warn-bar" style="display:none">当前浏览器禁用了本地存储，数据不会被保存，仅本次可见</div>
+<h1><span id="titleText">签到导航</span></h1>
+<div class="subbar">
+  <span class="badge" id="modeBadge">只读预览</span>
+  <button class="mini" id="themeBtn" onclick="toggleTheme()">🌙 黑夜</button>
+  <button class="mini" id="collapseAllBtn" onclick="collapseAll()" style="display:none">📁 收起</button>
+  <button class="mini" id="expandAllBtn" onclick="expandAll()" style="display:none">📂 展开</button>
+</div>
+
+<div class="searchbar">
+  <input id="searchBox" type="search" placeholder="搜索名称 / 链接 / 说明" autocomplete="off" oninput="onSearch()">
+</div>
+
+<div class="toolbar" id="toolbar" style="display:none">
+  <button class="primary" onclick="openEdit(null,'item')">＋ 添加链接</button>
+  <button onclick="document.getElementById('impFile').click()">📄 导入 (TXT/JSON)</button>
+  <button onclick="openBatch()">📋 批量粘贴</button>
+  <button onclick="exportTxt(true)">⬇️ 导出全部 TXT</button>
+  <button onclick="exportTxt(false)">⬇️ 导出除自添加 TXT</button>
+  <button onclick="exportJson(true)">⬇️ 导出全部 JSON</button>
+  <button onclick="exportJson(false)">⬇️ 导出除自添加 JSON</button>
+  <button onclick="openGroups()">⚙️ 分组管理</button>
+  <button onclick="collapseAll()">📁 全部收起</button>
+  <button onclick="expandAll()">📂 全部展开</button>
+  <button onclick="editTitle()">✏️ 改标题</button>
+  <button class="danger" onclick="clearAll()">🗑 清空</button>
+  <button onclick="lock()">🔒 退出编辑</button>
+  <input type="file" id="impFile" accept=".txt,.json,.md,.csv" hidden onchange="handleImportFile(event)">
+</div>
+
+<div id="groups"></div>
+<div id="empty" class="empty" style="display:none">还没有链接</div>
+
+<!-- 编辑模式密码 -->
+<dialog id="dlgUnlock">
+  <div class="dlg-head">进入编辑模式</div>
+  <div class="dlg-body">
+    <label>请输入编辑密码</label>
+    <input id="pwdInput" type="text" placeholder="输入编辑密码"
+           autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+           onkeydown="if(event.key==='Enter')unlock()">
+  </div>
+  <div class="dlg-foot">
+    <button onclick="dlgUnlock.close()">取消</button>
+    <button class="primary" onclick="unlock()">解锁</button>
+  </div>
+</dialog>
+
+<!-- 隐藏功能/自添加合集 密码 -->
+<dialog id="dlgLocalPwd">
+  <div class="dlg-head">进群获取功能和密码</div>
+  <div class="dlg-body">
+    <label>请输入密码</label>
+    <input id="localPwdInput" type="text" placeholder="输入密码"
+           autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+           onkeydown="if(event.key==='Enter')unlockLocal()">
+  </div>
+  <div class="dlg-foot">
+    <button onclick="dlgLocalPwd.close()">取消</button>
+    <button class="primary" onclick="unlockLocal()">确定</button>
+  </div>
+</dialog>
+
+<!-- 单条编辑 -->
+<dialog id="dlg">
+  <div class="dlg-head" id="dlgTitle">添加链接</div>
+  <div class="dlg-body">
+    <label>显示名称</label>
+    <input id="fName" placeholder="例如：gugaguga 公益站">
+    <label>文字说明（可选）</label>
+    <input id="fDesc" placeholder="每日签到领额度 / 新站送试吃">
+    <div id="itemOnlyFields" style="display:flex;flex-direction:column;gap:8px">
+      <label>分组（可选）</label>
+      <input id="fGroup" list="groupList" placeholder="例如：公益站 / 免费API">
+      <datalist id="groupList"></datalist>
+    </div>
+    <label>链接 URL（必填，保存后不展示）</label>
+    <input id="fUrl" placeholder="https://example.com">
+    <label>签到链接 URL（可选，双击卡片右半打开，不展示）</label>
+    <input id="fSignUrl" placeholder="https://example.com/sign">
+    <div id="itemOnlyFields2" style="display:flex;flex-direction:column;gap:8px">
+      <label>邀请码 / 备注（可选）</label>
+      <input id="fAff" placeholder="INV-XXXX">
+      <label class="check"><input id="fHidden" type="checkbox"> 隐藏此链接（只读模式下别人看不到）</label>
+    </div>
+    <div class="hint" id="affHint">链接里的 <code>aff=</code> 会自动识别为邀请码。</div>
+    <div class="transfer-row" id="transferRow" style="display:none">
+      <button type="button" id="transferBtn"></button>
+    </div>
+  </div>
+  <div class="dlg-foot">
+    <button onclick="dlg.close()">取消</button>
+    <button class="primary" onclick="saveItem()">保存</button>
+  </div>
+</dialog>
+
+<!-- 批量粘贴 -->
+<dialog id="dlgBatch">
+  <div class="dlg-head">批量粘贴 / 导入文本</div>
+  <div class="dlg-body">
+    <label>每行一个链接，可「名称 空格 URL」，或整段文字自动抓链接</label>
+    <textarea id="batchText" placeholder="gugaguga https://gugaguga.icu/register?aff=INV-4QAUESXQ
+https://yikoutianai.com/sign-up?aff=7FSK"></textarea>
+  </div>
+  <div class="dlg-foot">
+    <button onclick="dlgBatch.close()">取消</button>
+    <button class="primary" onclick="saveBatch()">识别并生成</button>
+  </div>
+</dialog>
+
+<!-- 分组管理 -->
+<dialog id="dlgGroups">
+  <div class="dlg-head">分组管理</div>
+  <div class="dlg-body">
+    <div style="display:flex;gap:8px">
+      <input id="newGroupName" placeholder="新分组名称" onkeydown="if(event.key==='Enter')addGroup()">
+      <button class="primary" onclick="addGroup()">添加</button>
+    </div>
+    <div id="groupManageList" class="glist"></div>
+    <div class="hint">上下调整顺序；重命名同步改链接；删除分组不删链接（移到未分组）。空分组只在编辑模式显示。</div>
+  </div>
+  <div class="dlg-foot">
+    <button onclick="dlgGroups.close()">关闭</button>
+  </div>
+</dialog>
+
+<!-- 标题编辑 -->
+<dialog id="dlgTitleEdit">
+  <div class="dlg-head">修改页面标题</div>
+  <div class="dlg-body">
+    <label>标题文字（可换行）</label>
+    <textarea id="titleTextarea" rows="2" placeholder="输入页面标题"></textarea>
+  </div>
+  <div class="dlg-foot">
+    <button onclick="dlgTitleEdit.close()">取消</button>
+    <button class="primary" onclick="saveTitle()">确定</button>
+  </div>
+</dialog>
+
+<script>
+const KEY = 'checkin_links_v2';
+const TITLE_KEY = 'checkin_title_v2';
+const COLL_KEY = 'checkin_collapsed_v2';
+const GORDER_KEY = 'checkin_group_order_v2';
+const THEME_KEY = 'checkin_theme_v2';
+const LOCAL_KEY = 'checkin_local_items_v2';
+const LOCAL_UNLOCK_KEY = 'checkin_local_unlock_v2';
+const GRAVE_KEY = 'checkin_graveyard_v2';
+const CHECKIN_KEY = 'checkin_log_v2';
+const EDIT_PASSWORD = 'baiduyaisnamecyq';
+const LOCAL_PASSWORD = '密码';
+const AUTH_KEY = 'checkin_auth';
+const GRAVE_TTL = 3 * 24 * 3600 * 1000;
+const DATA_URL = './data.json';
+
+/* ---------- 本地存储可用性 ---------- */
+let storageOk = true;
+try{ localStorage.setItem('__probe__', '1'); localStorage.removeItem('__probe__'); }catch(e){ storageOk = false; }
+function getLS(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function setLS(k, v){ if(!storageOk) return; try{ localStorage.setItem(k, v); }catch(e){ storageOk = false; } }
+function removeLS(k){ try{ localStorage.removeItem(k); }catch(e){} }
+
+function safeParse(raw, fallback){
+  try{
+    const v = JSON.parse(raw);
+    if(v === null || v === undefined) return fallback;
+    if(Array.isArray(fallback) !== Array.isArray(v)) return fallback;
+    return v;
+  }catch(e){ return fallback; }
+}
+let items = safeParse(getLS(KEY), []);
+let localItems = safeParse(getLS(LOCAL_KEY), []);
+let graveyard = safeParse(getLS(GRAVE_KEY), []);
+let checkinLog = safeParse(getLS(CHECKIN_KEY), {});
+let pageTitle = getLS(TITLE_KEY) || '签到导航';
+let collapsed = safeParse(getLS(COLL_KEY), {});
+let groupOrder = safeParse(getLS(GORDER_KEY), []);
+let theme = getLS(THEME_KEY) || 'light';
+let keyword = '';
+let editingId = null;
+let editingType = 'item';
+let unlocked = (function(){ try{ return sessionStorage.getItem(AUTH_KEY) === '1'; }catch(e){ return false; } })();
+let localUnlocked = getLS(LOCAL_UNLOCK_KEY) === '1';
+let confirmDelete = {};
+
+/* ---------- 工具 ---------- */
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function domainOf(u){ try{ return new URL(u).hostname.replace(/^www\./,''); }catch(e){ return u; } }
+function affOf(u){
+  try{
+    const url = new URL(u);
+    for(const [k,v] of url.searchParams){
+      if(/^aff$/i.test(k) || /invite|ref/i.test(k)) return v;
+    }
+  }catch(e){}
+  return '';
+}
+function dateStr(d){
+  const p = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+}
+function todayStr(){ return dateStr(new Date()); }
+function fmtTime(ts){
+  if(!ts) return '';
+  const d = new Date(ts);
+  const p = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function highlight(text, kw){
+  const esc = escapeHtml(text);
+  if(!kw) return esc;
+  const re = new RegExp(escapeHtml(kw).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+  return esc.replace(re, m => `<mark>${m}</mark>`);
+}
+function txtEsc(s){ return String(s == null ? '' : s).replace(/::/g, '\\::'); }
+function txtSplit(line){
+  const PH = '\u0001';
+  return line.replace(/\\::/g, PH).split('::').map(s => s.trim().replace(/\u0001/g, '::'));
+}
+
+/* ---------- 存储 ---------- */
+function saveAll(){
+  setLS(KEY, JSON.stringify(items));
+  setLS(LOCAL_KEY, JSON.stringify(localItems));
+  setLS(GRAVE_KEY, JSON.stringify(graveyard));
+  setLS(GORDER_KEY, JSON.stringify(groupOrder));
+  setLS(COLL_KEY, JSON.stringify(collapsed));
+  setLS(TITLE_KEY, pageTitle);
+  setLS(THEME_KEY, theme);
+  setLS(CHECKIN_KEY, JSON.stringify(checkinLog));
+  render();
+}
+function save(){ setLS(KEY, JSON.stringify(items)); render(); }
+function saveLocal(){ setLS(LOCAL_KEY, JSON.stringify(localItems)); render(); }
+function saveGrave(){ setLS(GRAVE_KEY, JSON.stringify(graveyard)); render(); }
+
+/* ---------- 远程 data.json ---------- */
+async function fetchRemote(silent){
+  try{
+    const res = await fetch(DATA_URL + '?t=' + Date.now(), {cache:'no-store'});
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if(!data || !Array.isArray(data.items)) throw new Error('data.json 格式不对');
+    items = data.items;
+    if(Array.isArray(data.groupOrder)) groupOrder = data.groupOrder;
+    if(typeof data.title === 'string' && data.title.trim()) pageTitle = data.title;
+    if(typeof data.theme === 'string') theme = data.theme;
+    saveAll();
+    applyTheme();
+    if(!silent) alert('已更新作者分享的列表，共 ' + items.length + ' 条');
+    return true;
+  }catch(err){
+    if(!silent) alert('更新失败：' + (err && err.message ? err.message : '网络或文件问题'));
+    return false;
+  }
+}
+
+/* ---------- 加载清理 ---------- */
+function cleanOnLoad(){
+  const today = todayStr();
+  let changed = normalizeCheckin();
+  Object.keys(checkinLog).forEach(id => {
+    const v = checkinLog[id];
+    if(!v || v.date !== today){ delete checkinLog[id]; changed = true; }
+  });
+  if(changed) setLS(CHECKIN_KEY, JSON.stringify(checkinLog));
+  const now = Date.now();
+  const ng = graveyard.filter(g => now - g.deletedAt < GRAVE_TTL);
+  if(ng.length !== graveyard.length){
+    graveyard = ng;
+    setLS(GRAVE_KEY, JSON.stringify(graveyard));
+  }
+}
+
+/* ---------- 主题 ---------- */
+function applyTheme(){
+  document.body.classList.toggle('dark', theme === 'dark');
+  document.getElementById('themeBtn').textContent = theme === 'dark' ? '☀️ 白天' : '🌙 黑夜';
+}
+function toggleTheme(){
+  theme = theme === 'dark' ? 'light' : 'dark';
+  setLS(THEME_KEY, theme);
+  applyTheme();
+}
+
+/* ---------- 解锁 ---------- */
+function unlock(){
+  const v = document.getElementById('pwdInput').value.trim();
+  if(v === EDIT_PASSWORD){
+    unlocked = true;
+    sessionStorage.setItem(AUTH_KEY, '1');
+    document.getElementById('pwdInput').value = '';
+    dlgUnlock.close();
+    render();
+  }else{ alert('密码不对'); }
+}
+function lock(){
+  unlocked = false;
+  sessionStorage.removeItem(AUTH_KEY);
+  render();
+}
+function unlockLocal(){
+  const v = document.getElementById('localPwdInput').value.trim();
+  if(v === LOCAL_PASSWORD){
+    localUnlocked = true;
+    setLS(LOCAL_UNLOCK_KEY, '1');
+    document.getElementById('localPwdInput').value = '';
+    dlgLocalPwd.close();
+    render();
+  }else{ alert('密码不对'); }
+}
+
+/* ---------- 搜索 ---------- */
+function onSearch(){
+  keyword = document.getElementById('searchBox').value.trim();
+  render();
+}
+
+/* ---------- 折叠 ---------- */
+function toggleGroup(g){
+  collapsed[g] = !collapsed[g];
+  setLS(COLL_KEY, JSON.stringify(collapsed));
+  render();
+}
+function collapseAll(){
+  keyword = '';
+  document.getElementById('searchBox').value = '';
+  const names = [...groupOrder];
+  items.forEach(it => { const g = it.group||''; if(g && !names.includes(g)) names.push(g); });
+  names.forEach(g => collapsed[g] = true);
+  collapsed[''] = true;
+  collapsed['__local__'] = true;
+  collapsed['__grave__'] = true;
+  collapsed['__failed__'] = true;
+  setLS(COLL_KEY, JSON.stringify(collapsed));
+  render();
+}
+function expandAll(){
+  collapsed = {};
+  setLS(COLL_KEY, '{}');
+  render();
+}
+
+/* ---------- 标题 ---------- */
+function editTitle(){
+  if(!unlocked) return;
+  document.getElementById('titleTextarea').value = pageTitle;
+  dlgTitleEdit.showModal();
+}
+function saveTitle(){
+  const t = document.getElementById('titleTextarea').value;
+  if(t && t.trim()){
+    pageTitle = t.trim();
+    setLS(TITLE_KEY, pageTitle);
+    render();
+  }
+  dlgTitleEdit.close();
+}
+
+/* ---------- 分组管理 ---------- */
+function syncGroupOrder(){
+  let changed = false;
+  items.forEach(it => {
+    const g = it.group || '';
+    if(g && !groupOrder.includes(g)){ groupOrder.push(g); changed = true; }
+  });
+  if(changed) setLS(GORDER_KEY, JSON.stringify(groupOrder));
+}
+function openGroups(){
+  if(!unlocked){ document.getElementById('pwdInput').value = ''; dlgUnlock.showModal(); return; }
+  document.getElementById('newGroupName').value = '';
+  renderGroupManage();
+  dlgGroups.showModal();
+}
+function renderGroupManage(){
+  const box = document.getElementById('groupManageList');
+  box.innerHTML = '';
+  if(groupOrder.length === 0){
+    box.innerHTML = '<div class="hint">还没有分组，在上面输入名称添加。</div>';
+    return;
+  }
+  groupOrder.forEach((g,i) => {
+    const row = document.createElement('div');
+    row.className = 'grow';
+    const n = document.createElement('div');
+    n.className = 'gname';
+    const cnt = items.filter(it => (it.group||'') === g).length;
+    n.textContent = g + ' (' + cnt + ')';
+    row.append(n);
+    const up = document.createElement('button'); up.textContent = '↑'; up.disabled = i === 0;
+    up.onclick = () => moveGroup(g,-1);
+    const dn = document.createElement('button'); dn.textContent = '↓'; dn.disabled = i === groupOrder.length-1;
+    dn.onclick = () => moveGroup(g,1);
+    const rn = document.createElement('button'); rn.textContent = '重命名'; rn.onclick = () => renameGroup(g);
+    const del = document.createElement('button'); del.textContent = '删除'; del.className = 'danger';
+    del.onclick = () => deleteGroup(g);
+    row.append(up,dn,rn,del);
+    box.append(row);
+  });
+}
+function addGroup(){
+  const inp = document.getElementById('newGroupName');
+  const name = inp.value.trim();
+  if(!name) return;
+  if(groupOrder.includes(name)){ alert('分组已存在'); return; }
+  groupOrder.push(name);
+  setLS(GORDER_KEY, JSON.stringify(groupOrder));
+  inp.value = '';
+  render();
+  renderGroupManage();
+}
+function renameGroup(oldName){
+  const nn = prompt('重命名分组', oldName);
+  if(!nn || !nn.trim() || nn.trim() === oldName) return;
+  const name = nn.trim();
+  if(groupOrder.includes(name)){ alert('已存在同名分组'); return; }
+  items.forEach(it => { if((it.group||'') === oldName) it.group = name; });
+  const i = groupOrder.indexOf(oldName);
+  if(i >= 0) groupOrder[i] = name; else groupOrder.push(name);
+  setLS(GORDER_KEY, JSON.stringify(groupOrder));
+  if(collapsed[oldName]){
+    collapsed[name] = collapsed[oldName];
+    delete collapsed[oldName];
+    setLS(COLL_KEY, JSON.stringify(collapsed));
+  }
+  save();
+  renderGroupManage();
+}
+function deleteGroup(name){
+  if(!confirm('删除分组「' + name + '」？组内链接会移到「未分组」。')) return;
+  items.forEach(it => { if((it.group||'') === name) it.group = ''; });
+  groupOrder = groupOrder.filter(g => g !== name);
+  setLS(GORDER_KEY, JSON.stringify(groupOrder));
+  if(collapsed[name]){ delete collapsed[name]; setLS(COLL_KEY, JSON.stringify(collapsed)); }
+  save();
+  renderGroupManage();
+}
+function moveGroup(name, dir){
+  const i = groupOrder.indexOf(name);
+  if(i < 0) return;
+  const j = i + dir;
+  if(j < 0 || j >= groupOrder.length) return;
+  [groupOrder[i], groupOrder[j]] = [groupOrder[j], groupOrder[i]];
+  setLS(GORDER_KEY, JSON.stringify(groupOrder));
+  save();
+  renderGroupManage();
+}
+
+/* ---------- 排序 ---------- */
+function moveItem(id, dir, type){
+  const arr = type === 'local' ? localItems : items;
+  const it = arr.find(x => x.id === id);
+  if(!it) return;
+  const g = type === 'local' ? '' : (it.group || '');
+  const idxs = [];
+  arr.forEach((x,i) => { if((type === 'local' || (x.group||'') === g)) idxs.push(i); });
+  const myPos = idxs.indexOf(arr.indexOf(it));
+  const tgt = myPos + dir;
+  if(myPos < 0 || tgt < 0 || tgt >= idxs.length) return;
+  const i1 = idxs[myPos], i2 = idxs[tgt];
+  [arr[i1], arr[i2]] = [arr[i2], arr[i1]];
+  if(type === 'local') saveLocal(); else save();
+}
+
+/* ---------- 删除 / 墓园 ---------- */
+function askConfirm(id){
+  confirmDelete[id] = true;
+  render();
+  setTimeout(() => { if(confirmDelete[id]){ delete confirmDelete[id]; render(); } }, 3000);
+}
+function deleteItem(id){
+  const idx = items.findIndex(x => x.id === id);
+  if(idx < 0) return;
+  const it = items[idx];
+  it.source = 'item';
+  it.deletedAt = Date.now();
+  graveyard.push(it);
+  items.splice(idx, 1);
+  saveAll();
+}
+function deleteLocalItem(id){
+  const idx = localItems.findIndex(x => x.id === id);
+  if(idx < 0) return;
+  const it = localItems[idx];
+  it.source = 'local';
+  it.deletedAt = Date.now();
+  graveyard.push(it);
+  localItems.splice(idx, 1);
+  saveAll();
+}
+function reviveItem(gid){
+  const idx = graveyard.findIndex(x => x.id === gid);
+  if(idx < 0) return;
+  const g = graveyard[idx];
+  graveyard.splice(idx, 1);
+  const src = g.source;
+  delete g.source;
+  delete g.deletedAt;
+  if(src === 'local') localItems.push(g);
+  else items.push(g);
+  saveAll();
+}
+function purgeItem(gid){
+  graveyard = graveyard.filter(x => x.id !== gid);
+  saveAll();
+}
+
+/* ---------- 主列表 / 自添加 互相转移 ---------- */
+function transferToLocal(id){
+  const idx = items.findIndex(x => x.id === id);
+  if(idx < 0) return;
+  const it = items[idx];
+  if(localItems.some(x => x.url === it.url)){ alert('自添加合集中已存在相同链接'); return; }
+  const moved = {
+    id: it.id,
+    name: it.name || '',
+    desc: it.desc || '',
+    url: it.url,
+    signUrl: it.signUrl || '',
+    aff: it.aff || '',
+    hidden: !!it.hidden,
+    updatedAt: Date.now()
+  };
+  items.splice(idx, 1);
+  localItems.push(moved);
+  dlg.close();
+  saveAll();
+  alert('已移到自添加合集');
+}
+function transferToMain(id){
+  const idx = localItems.findIndex(x => x.id === id);
+  if(idx < 0) return;
+  const it = localItems[idx];
+  if(items.some(x => x.url === it.url)){ alert('主列表中已存在相同链接'); return; }
+  const moved = {
+    id: it.id,
+    name: it.name || '',
+    desc: it.desc || '',
+    group: '',
+    url: it.url,
+    signUrl: it.signUrl || '',
+    aff: it.aff || affOf(it.url),
+    hidden: !!it.hidden,
+    updatedAt: Date.now()
+  };
+  localItems.splice(idx, 1);
+  items.push(moved);
+  if(collapsed['']){
+    collapsed[''] = false;
+    setLS(COLL_KEY, JSON.stringify(collapsed));
+  }
+  dlg.close();
+  saveAll();
+  alert('已转回主列表（未分组）');
+}
+
+/* ---------- 签到记录 ---------- */
+function normalizeCheckin(){
+  let ch = false;
+  Object.keys(checkinLog).forEach(id => {
+    const v = checkinLog[id];
+    if(typeof v === 'string'){ checkinLog[id] = {date: v, failed: false}; ch = true; }
+    else if(!v || typeof v !== 'object' || typeof v.date !== 'string'){ delete checkinLog[id]; ch = true; }
+  });
+  return ch;
+}
+function recordCheckin(id){
+  checkinLog[id] = {date: todayStr(), failed: false};
+  setLS(CHECKIN_KEY, JSON.stringify(checkinLog));
+  render();
+}
+function toggleCheckinFail(id, ev){
+  if(ev) ev.stopPropagation();
+  const v = checkinLog[id];
+  if(!v) return;
+  v.failed = !v.failed;
+  setLS(CHECKIN_KEY, JSON.stringify(checkinLog));
+  render();
+}
+
+/* ---------- 渲染 ---------- */
+function buildCard(it, arr, idx, type){
+  const today = todayStr();
+  const isGrave = type === 'grave';
+  const _cl = checkinLog[it.id];
+  const _ckToday = (!isGrave && _cl && _cl.date === today) ? _cl : null;
+  const card = document.createElement('div');
+  card.className = 'card' + (it.hidden && type==='item' ? ' hidden-card' : '') + (isGrave ? ' grave-card' : '')
+      + (_ckToday && _ckToday.failed ? ' failed-card' : '');
+
+  if(!isGrave){
+    // 双击右半部分 → 签到链接
+    let _selBefore = '';
+    card.addEventListener('mousedown', (e) => {
+      if(e.detail === 1) _selBefore = window.getSelection().toString();
+    }, true);
+    card.addEventListener('dblclick', (e) => {
+      if(_selBefore) return;
+      if(e.target.closest('a,button')) return;
+      const rect = card.getBoundingClientRect();
+      if(e.clientX - rect.left > rect.width / 2){
+        if(it.signUrl){
+          window.open(it.signUrl, '_blank', 'noopener');
+          recordCheckin(it.id);
+          try{ window.getSelection().removeAllRanges(); }catch(err){}
+        }
+      }
+    });
+  }
+
+  const head = document.createElement('div');
+  head.className = 'card-head';
+
+  const name = document.createElement('div');
+  name.className = 'name';
+  name.innerHTML = highlight(it.name || domainOf(it.url), keyword);
+  head.append(name);
+
+  if(!isGrave && unlocked && !keyword){
+    const so = document.createElement('div');
+    so.className = 'sort-ops';
+    const up = document.createElement('button'); up.textContent = '↑'; up.disabled = idx === 0;
+    up.onclick = (e) => { e.stopPropagation(); moveItem(it.id, -1, type); };
+    const dn = document.createElement('button'); dn.textContent = '↓'; dn.disabled = idx === arr.length-1;
+    dn.onclick = (e) => { e.stopPropagation(); moveItem(it.id, 1, type); };
+    so.append(up,dn);
+    head.append(so);
+  }
+  card.append(head);
+
+  if(it.desc){
+    const desc = document.createElement('div');
+    desc.className = 'desc';
+    desc.innerHTML = highlight(it.desc, keyword);
+    card.append(desc);
+  }
+
+  if(type === 'item' && it.aff){
+    const aff = document.createElement('div');
+    aff.className = 'aff';
+    aff.textContent = '邀请码：' + it.aff;
+    card.append(aff);
+  }
+
+  if(type === 'item' && it.hidden){
+    const h = document.createElement('div');
+    h.className = 'hidden-tag';
+    h.textContent = '🔒 已隐藏（仅编辑可见）';
+    card.append(h);
+  }
+
+  if(!isGrave && _ckToday){
+    const ck = document.createElement('div');
+    ck.className = 'checkin-tag' + (_ckToday.failed ? ' failed' : '');
+    ck.textContent = _ckToday.failed ? '❌ 没签上' : '✅ 今日已签';
+    ck.title = _ckToday.failed ? '点击恢复为「今日已签」' : '点一下改成「没签上」，可重新去签到';
+    ck.onclick = (e) => { e.stopPropagation(); toggleCheckinFail(it.id, e); };
+    ck.ondblclick = (e) => { e.stopPropagation(); };
+    card.append(ck);
+  }
+
+  const meta = document.createElement('div');
+  meta.className = 'meta';
+  if(isGrave){
+    const remain = GRAVE_TTL - (Date.now() - it.deletedAt);
+    const hours = Math.max(0, Math.ceil(remain / 3600000));
+    meta.textContent = '原分组：' + (it.group || '未分组') + ' · 约' + hours + '小时后彻底删除';
+  }else{
+    meta.textContent = '最后编辑：' + (fmtTime(it.updatedAt) || '未知');
+  }
+  card.append(meta);
+
+  if(!isGrave){
+    const go = document.createElement('a');
+    go.className = 'go';
+    go.href = it.url;
+    go.target = '_blank';
+    go.rel = 'noopener';
+    go.textContent = '打开';
+    card.append(go);
+  }
+
+  const ops = document.createElement('div');
+  ops.className = 'ops';
+
+  if(type === 'item' && unlocked){
+    const btnCopy = document.createElement('button');
+    btnCopy.textContent = '复制邀请链接';
+    btnCopy.onclick = () => copyInvite(it);
+    const btnEdit = document.createElement('button');
+    btnEdit.textContent = '编辑';
+    btnEdit.onclick = () => openEdit(it.id, 'item');
+    const btnDel = document.createElement('button');
+    btnDel.className = 'danger';
+    if(confirmDelete[it.id]){
+      btnDel.textContent = '确认删除?';
+      btnDel.onclick = () => { delete confirmDelete[it.id]; deleteItem(it.id); };
+    }else{
+      btnDel.textContent = '删除';
+      btnDel.onclick = () => askConfirm(it.id);
+    }
+    ops.append(btnCopy, btnEdit, btnDel);
+  }else if(type === 'local'){
+    const btnEdit = document.createElement('button');
+    btnEdit.textContent = '编辑';
+    btnEdit.onclick = () => openEdit(it.id, 'local');
+    const btnDel = document.createElement('button');
+    btnDel.className = 'danger';
+    if(confirmDelete[it.id]){
+      btnDel.textContent = '确认删除?';
+      btnDel.onclick = () => { delete confirmDelete[it.id]; deleteLocalItem(it.id); };
+    }else{
+      btnDel.textContent = '删除';
+      btnDel.onclick = () => askConfirm(it.id);
+    }
+    ops.append(btnEdit, btnDel);
+  }else if(isGrave){
+    const btnRev = document.createElement('button');
+    btnRev.textContent = '复活';
+    btnRev.onclick = () => reviveItem(it.id);
+    const btnPurge = document.createElement('button');
+    btnPurge.className = 'danger';
+    if(confirmDelete['g_' + it.id]){
+      btnPurge.textContent = '确认彻底删除?';
+      btnPurge.onclick = () => { delete confirmDelete['g_' + it.id]; purgeItem(it.id); };
+    }else{
+      btnPurge.textContent = '彻底删除';
+      btnPurge.onclick = () => askConfirm('g_' + it.id);
+    }
+    ops.append(btnRev, btnPurge);
+  }
+  if(ops.children.length) card.append(ops);
+  return card;
+}
+
+function render(){
+  syncGroupOrder();
+  document.getElementById('titleText').textContent = pageTitle;
+  document.title = pageTitle.replace(/\n+/g, ' ');
+
+  const wrap = document.getElementById('groups');
+  wrap.innerHTML = '';
+  document.getElementById('toolbar').style.display = unlocked ? 'flex' : 'none';
+  document.getElementById('collapseAllBtn').style.display = unlocked ? 'none' : '';
+  document.getElementById('expandAllBtn').style.display = unlocked ? 'none' : '';
+  document.getElementById('modeBadge').textContent = unlocked ? '编辑模式' : '只读预览';
+
+  const kw = keyword.toLowerCase();
+  const matchItem = it => {
+    if(!kw) return true;
+    const hay = [it.name, it.desc, it.url, it.aff, it.group].join(' ').toLowerCase();
+    return hay.includes(kw);
+  };
+  const matchLocal = it => {
+    if(!kw) return true;
+    const hay = [it.name, it.desc, it.url].join(' ').toLowerCase();
+    return hay.includes(kw);
+  };
+
+  const list = items.filter(it => (!unlocked && it.hidden) ? false : matchItem(it));
+
+  let anyShown = false;
+
+  // 置顶（今日点了「没签上」的卡片）
+  if(!keyword){
+    const _t = todayStr();
+    const failedList = list.filter(it => { const v = checkinLog[it.id]; return v && v.date === _t && v.failed; });
+    if(failedList.length){
+      anyShown = true;
+      const fsec = document.createElement('div');
+      fsec.className = 'group';
+      const fCol = collapsed['__failed__'];
+      const fhead = document.createElement('div');
+      fhead.className = 'group-head' + (fCol ? ' collapsed' : '');
+      const farrow = document.createElement('span'); farrow.className = 'arrow'; farrow.textContent = '▾';
+      const fname = document.createElement('span'); fname.className = 'group-name'; fname.textContent = '置顶';
+      const fcount = document.createElement('span'); fcount.className = 'count'; fcount.textContent = '(' + failedList.length + ')';
+      fhead.append(farrow, fname, fcount);
+      fhead.onclick = (e) => {
+        if(window.getSelection().toString()) return;
+        toggleGroup('__failed__');
+      };
+      fsec.append(fhead);
+      if(!fCol){
+        const fgrid = document.createElement('div');
+        fgrid.className = 'grid';
+        failedList.forEach(it => {
+          const fc = document.createElement('div');
+          fc.className = 'card failed-card failed-mini';
+          fc.title = '单击打开签到链接';
+          const fnm = document.createElement('div');
+          fnm.className = 'name';
+          fnm.innerHTML = highlight(it.name || domainOf(it.url), keyword);
+          const ftag = document.createElement('div');
+          ftag.className = 'checkin-tag failed';
+          ftag.textContent = '❌ 没签上';
+          ftag.onclick = (e) => { e.stopPropagation(); toggleCheckinFail(it.id, e); };
+          fc.append(fnm, ftag);
+          fc.onclick = () => { const u = it.signUrl || it.url; if(u) window.open(u, '_blank', 'noopener'); };
+          fgrid.append(fc);
+        });
+        fsec.append(fgrid);
+      }
+      wrap.append(fsec);
+    }
+  }
+
+  // 普通分组
+  const groups = {};
+  list.forEach(it => { const g = it.group || ''; (groups[g] = groups[g] || []).push(it); });
+  const names = [...groupOrder];
+  Object.keys(groups).forEach(g => { if(g && !names.includes(g)) names.push(g); });
+  if(groups[''] && !names.includes('')) names.push('');
+
+  names.forEach(g => {
+    const arr = groups[g] || [];
+    if(arr.length === 0 && (!unlocked || keyword || g === '')) return;
+    anyShown = true;
+    const section = document.createElement('div');
+    section.className = 'group';
+    const isCol = !keyword && collapsed[g];
+    const head = document.createElement('div');
+    head.className = 'group-head' + (isCol ? ' collapsed' : '');
+    const arrow = document.createElement('span'); arrow.className = 'arrow'; arrow.textContent = '▾';
+    const gname = document.createElement('span'); gname.className = 'group-name'; gname.textContent = g || '未分组';
+    const count = document.createElement('span'); count.className = 'count'; count.textContent = '(' + arr.length + ')';
+    head.append(arrow, gname, count);
+    head.onclick = (e) => {
+      if(window.getSelection().toString()) return;
+      toggleGroup(g);
+    };
+    section.append(head);
+    if(!isCol){
+      const grid = document.createElement('div');
+      grid.className = 'grid';
+      arr.forEach((it,idx) => grid.append(buildCard(it, arr, idx, 'item')));
+      section.append(grid);
+    }
+    wrap.append(section);
+  });
+
+  // 自添加合集（固定常驻）
+  (function(){
+    const showLocal = localUnlocked || unlocked;
+    if(keyword && !showLocal) return; // 搜索时未解锁不显示
+
+    const section = document.createElement('div');
+    section.className = 'group';
+
+    if(!showLocal){
+      const head = document.createElement('div');
+      head.className = 'group-head';
+      const arrow = document.createElement('span'); arrow.className = 'arrow'; arrow.textContent = '▸';
+      const gname = document.createElement('span'); gname.className = 'group-name'; gname.textContent = '隐藏功能';
+      head.append(arrow, gname);
+      head.onclick = () => { document.getElementById('localPwdInput').value = ''; dlgLocalPwd.showModal(); };
+      section.append(head);
+      wrap.append(section);
+      anyShown = true;
+      return;
+    }
+
+    const filtered = localItems.filter(matchLocal);
+    const isCol = !keyword && collapsed['__local__'];
+    const head = document.createElement('div');
+    head.className = 'group-head' + (isCol ? ' collapsed' : '');
+    const arrow = document.createElement('span'); arrow.className = 'arrow'; arrow.textContent = '▾';
+    const gname = document.createElement('span'); gname.className = 'group-name'; gname.textContent = '自添加合集';
+    const count = document.createElement('span'); count.className = 'count'; count.textContent = '(' + filtered.length + ')';
+    const lockBtn = document.createElement('button');
+    lockBtn.className = 'mini';
+    lockBtn.textContent = '🔒 锁定';
+    lockBtn.onclick = (e) => {
+      e.stopPropagation();
+      localUnlocked = false;
+      removeLS(LOCAL_UNLOCK_KEY);
+      render();
+    };
+    head.append(arrow, gname, count, lockBtn);
+    head.onclick = (e) => {
+      if(window.getSelection().toString()) return;
+      toggleGroup('__local__');
+    };
+    section.append(head);
+    anyShown = true;
+
+    if(!isCol){
+      const tools = document.createElement('div');
+      tools.className = 'group-tools';
+      const addBtn = document.createElement('button');
+      addBtn.className = 'primary';
+      addBtn.textContent = '＋ 添加';
+      addBtn.onclick = () => openEdit(null, 'local');
+      const expBtn = document.createElement('button');
+      expBtn.textContent = '导出 TXT';
+      expBtn.onclick = exportLocalTxt;
+      const impBtn = document.createElement('button');
+      impBtn.textContent = '导入 TXT';
+      impBtn.onclick = () => document.getElementById('localFile').click();
+      const fileInput = document.createElement('input');
+      fileInput.type = 'file'; fileInput.id = 'localFile'; fileInput.accept = '.txt'; fileInput.hidden = true;
+      fileInput.onchange = importLocalFile;
+      tools.append(addBtn, expBtn, impBtn, fileInput);
+      section.append(tools);
+
+      if(filtered.length){
+        const grid = document.createElement('div');
+        grid.className = 'grid';
+        filtered.forEach((it,idx) => grid.append(buildCard(it, filtered, idx, 'local')));
+        section.append(grid);
+      }else if(!keyword){
+        const em = document.createElement('div');
+        em.className = 'empty';
+        em.textContent = '这里还没有卡片，点「＋ 添加」';
+        section.append(em);
+      }
+
+      const updateBox = document.createElement('div');
+      updateBox.className = 'update-box';
+      const updBtn = document.createElement('button');
+      updBtn.textContent = '🔄 更新作者分享的站子列表';
+      updBtn.onclick = () => fetchRemote(false);
+      updateBox.append(updBtn);
+      const updHint = document.createElement('div');
+      updHint.className = 'hint';
+      updHint.textContent = '第一次使用会自动获取。没在群里说更新请不要点，我的带宽有限，用完了这个导航就打不开了。';
+      updateBox.append(updHint);
+      section.append(updateBox);
+    }
+    wrap.append(section);
+  })();
+
+  // 墓园（最下方，只读也显示，有内容才显示，搜索时隐藏）
+  if(graveyard.length && !keyword){
+    const section = document.createElement('div');
+    section.className = 'group';
+    const isCol = collapsed['__grave__'];
+    const head = document.createElement('div');
+    head.className = 'group-head' + (isCol ? ' collapsed' : '');
+    const arrow = document.createElement('span'); arrow.className = 'arrow'; arrow.textContent = '▾';
+    const gname = document.createElement('span'); gname.className = 'group-name'; gname.textContent = '墓园';
+    const count = document.createElement('span'); count.className = 'count'; count.textContent = '(' + graveyard.length + ')';
+    head.append(arrow, gname, count);
+    head.onclick = (e) => {
+      if(window.getSelection().toString()) return;
+      toggleGroup('__grave__');
+    };
+    section.append(head);
+    if(!isCol){
+      const grid = document.createElement('div');
+      grid.className = 'grid';
+      graveyard.forEach((g,idx) => grid.append(buildCard(g, graveyard, idx, 'grave')));
+      section.append(grid);
+    }
+    wrap.append(section);
+    anyShown = true;
+  }
+
+  const emptyEl = document.getElementById('empty');
+  if(items.length === 0 && localItems.length === 0 && graveyard.length === 0){
+    emptyEl.style.display = 'block';
+    emptyEl.textContent = '还没有链接';
+  }else if(keyword && !anyShown){
+    emptyEl.style.display = 'block';
+    emptyEl.textContent = '没有匹配「' + keyword + '」的结果';
+  }else{
+    emptyEl.style.display = 'none';
+  }
+}
+
+/* ---------- 复制 ---------- */
+function copyInvite(it){
+  let text = it.url;
+  if(it.aff && !affOf(it.url)) text = it.url + '\n邀请码：' + it.aff;
+  navigator.clipboard.writeText(text).then(() => {
+    alert('已复制：\n' + text);
+  }).catch(() => { prompt('复制下面内容：', text); });
+}
+
+/* ---------- 编辑弹窗 ---------- */
+function openEdit(id, type){
+  editingType = type || 'item';
+  if(editingType === 'item' && !unlocked){ document.getElementById('pwdInput').value = ''; dlgUnlock.showModal(); return; }
+  editingId = id || null;
+  const arr = editingType === 'local' ? localItems : items;
+  const it = id ? arr.find(x => x.id === id) : null;
+
+  const dl = document.getElementById('groupList');
+  dl.innerHTML = '';
+  const candidates = [...groupOrder];
+  items.forEach(x => { const g = x.group||''; if(g && !candidates.includes(g)) candidates.push(g); });
+  candidates.forEach(g => { const opt = document.createElement('option'); opt.value = g; dl.append(opt); });
+
+  document.getElementById('dlgTitle').textContent = it ? '编辑链接' : '添加链接';
+  document.getElementById('fName').value = it ? (it.name||'') : '';
+  document.getElementById('fDesc').value = it ? (it.desc||'') : '';
+  document.getElementById('fGroup').value = it ? (it.group||'') : '';
+  document.getElementById('fUrl').value = it ? it.url : '';
+  document.getElementById('fSignUrl').value = it ? (it.signUrl||'') : '';
+  document.getElementById('fAff').value = it ? (it.aff||'') : '';
+  document.getElementById('fHidden').checked = it ? !!it.hidden : false;
+
+  document.getElementById('itemOnlyFields').style.display = editingType === 'local' ? 'none' : 'flex';
+  document.getElementById('itemOnlyFields2').style.display = editingType === 'local' ? 'none' : 'flex';
+  document.getElementById('affHint').style.display = editingType === 'local' ? 'none' : '';
+
+  const tRow = document.getElementById('transferRow');
+  const tBtn = document.getElementById('transferBtn');
+  if(unlocked && editingId && editingType === 'item'){
+    tRow.style.display = 'flex';
+    tBtn.textContent = '→ 移到自添加合集';
+    tBtn.onclick = () => transferToLocal(editingId);
+  }else if(unlocked && editingId && editingType === 'local'){
+    tRow.style.display = 'flex';
+    tBtn.textContent = '← 转回主列表（未分组）';
+    tBtn.onclick = () => transferToMain(editingId);
+  }else{
+    tRow.style.display = 'none';
+    tBtn.onclick = null;
+  }
+
+  dlg.showModal();
+}
+
+function saveItem(){
+  const name = document.getElementById('fName').value.trim();
+  const desc = document.getElementById('fDesc').value.trim();
+  const group = document.getElementById('fGroup').value.trim();
+  let url = document.getElementById('fUrl').value.trim();
+  let signUrl = document.getElementById('fSignUrl').value.trim();
+  let aff = document.getElementById('fAff').value.trim();
+  const hidden = document.getElementById('fHidden').checked;
+
+  if(!url){ alert('链接不能为空'); return; }
+  if(!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  if(signUrl && !/^https?:\/\//i.test(signUrl)) signUrl = 'https://' + signUrl;
+  if(!editingId && !aff) aff = affOf(url);
+  const now = Date.now();
+
+  if(editingType === 'local'){
+    if(editingId){
+      const it = localItems.find(x => x.id === editingId);
+      it.name = name; it.desc = desc; it.url = url; it.signUrl = signUrl; it.updatedAt = now;
+    }else{
+      localItems.push({id: uid(), name, desc, url, signUrl, updatedAt: now});
+    }
+    dlg.close();
+    saveLocal();
+  }else{
+    if(editingId){
+      const it = items.find(x => x.id === editingId);
+      it.name = name; it.desc = desc; it.group = group;
+      it.url = url; it.signUrl = signUrl; it.aff = aff; it.hidden = hidden; it.updatedAt = now;
+    }else{
+      items.push({id: uid(), name, desc, group, url, signUrl, aff, hidden, updatedAt: now});
+    }
+    dlg.close();
+    save();
+  }
+}
+
+/* ---------- 批量粘贴 ---------- */
+function openBatch(){
+  document.getElementById('batchText').value = '';
+  dlgBatch.showModal();
+}
+function parseEntries(text){
+  const out = [];
+  text.split(/\r?\n/).forEach(line => {
+    line = line.trim();
+    if(!line) return;
+    if(line.includes('::')){
+      const p = txtSplit(line);
+      if(p[0] === '__local__' && p.length === 5 && /^https?:\/\//i.test(p[3])){
+        out.push({isLocal:true, name:p[1], desc:p[2], url:p[3], signUrl:p[4]||''});
+        return;
+      }
+      if(p.length >= 7 && /^https?:\/\//i.test(p[3])){
+        out.push({isLocal:false, group:p[0], name:p[1], desc:p[2], url:p[3], signUrl:p[4], aff:p[5], hidden:p[6]==='1'});
+        return;
+      }
+      if(p.length >= 6 && /^https?:\/\//i.test(p[3])){
+        out.push({isLocal:false, group:p[0], name:p[1], desc:p[2], url:p[3], signUrl:'', aff:p[4], hidden:p[5]==='1'});
+        return;
+      }
+    }
+    const re = /https?:\/\/[^\s<>"'（）()【】\[\]，。；、]+/gi;
+    const urls = line.match(re);
+    if(!urls) return;
+    urls.forEach((u,i) => {
+      const before = line.slice(0, line.indexOf(u)).trim();
+      let name = '';
+      if(before && i === 0) name = before.replace(/^[-*•\d.、)\s]+/,'').trim().slice(0,40);
+      out.push({isLocal:false, group:'', name, desc:'', url:u, signUrl:'', aff:affOf(u), hidden:false});
+    });
+  });
+  return out;
+}
+function addFound(found){
+  let added = 0, dup = 0;
+  const now = Date.now();
+  found.forEach(f => {
+    if(f.isLocal){
+      if(localItems.some(x => x.url === f.url)){ dup++; return; }
+      localItems.push({
+        id: uid(), name: f.name || domainOf(f.url), desc: f.desc || '',
+        url: f.url, signUrl: f.signUrl || '', updatedAt: now
+      });
+    }else{
+      if(items.some(x => x.url === f.url)){ dup++; return; }
+      items.push({
+        id: uid(), name: f.name || domainOf(f.url), desc: f.desc || '', group: f.group || '',
+        url: f.url, signUrl: f.signUrl || '', aff: f.aff || affOf(f.url), hidden: !!f.hidden, updatedAt: now
+      });
+    }
+    added++;
+  });
+  saveAll();
+  return {added, dup};
+}
+function saveBatch(){
+  const text = document.getElementById('batchText').value;
+  const found = parseEntries(text);
+  if(!found.length){ alert('没识别到 http/https 链接'); return; }
+  const {added, dup} = addFound(found);
+  dlgBatch.close();
+  alert('已添加 ' + added + ' 条' + (dup ? '，跳过重复 ' + dup + ' 条' : ''));
+}
+
+/* ---------- 导入 ---------- */
+function handleImportFile(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const text = reader.result;
+    let data = null;
+    try { data = JSON.parse(text); } catch(err) {}
+    if(data && Array.isArray(data.items)){
+      if(!confirm('导入 JSON 将覆盖当前全部数据，确定？')) return;
+      items = data.items || [];
+      if(data.hasLocal === true || (data.hasLocal === undefined && Array.isArray(data.localItems) && data.localItems.length)){
+        localItems = data.localItems;
+      }
+      graveyard = data.graveyard || [];
+      groupOrder = data.groupOrder || [];
+      collapsed = data.collapsed || {};
+      pageTitle = data.title || '签到导航';
+      theme = data.theme || 'light';
+      saveAll();
+      applyTheme();
+      alert('已导入 JSON');
+    }else{
+      const found = parseEntries(text);
+      if(!found.length){ alert('文件里没识别到链接'); return; }
+      const {added, dup} = addFound(found);
+      alert('已添加 ' + added + ' 条' + (dup ? '，跳过重复 ' + dup + ' 条' : ''));
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+/* ---------- 导出 ---------- */
+function exportTxt(includeLocal){
+  const lines = items.map(it => [
+    it.group||'', it.name||'', it.desc||'', it.url||'', it.signUrl||'', it.aff||'', it.hidden?'1':'0'
+  ].map(txtEsc).join(' :: '));
+  if(includeLocal !== false){
+    localItems.forEach(it => {
+      lines.push(['__local__', it.name||'', it.desc||'', it.url||'', it.signUrl||''].map(txtEsc).join(' :: '));
+    });
+  }
+  const blob = new Blob([lines.join('\n')], {type:'text/plain;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '签到链接.txt';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function exportJson(includeLocal){
+  const data = {
+    version: 2,
+    title: pageTitle,
+    items: items,
+    localItems: includeLocal ? localItems : [],
+    hasLocal: !!includeLocal,
+    graveyard: graveyard,
+    groupOrder: groupOrder,
+    collapsed: collapsed,
+    theme: theme
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = includeLocal ? '签到导航-全部.json' : '签到导航-除自添加.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+/* ---------- 自添加合集 导入导出 ---------- */
+function exportLocalTxt(){
+  const lines = localItems.map(it => [
+    it.name||'', it.desc||'', it.url, it.signUrl||''
+  ].map(txtEsc).join(' :: '));
+  const blob = new Blob([lines.join('\n')], {type:'text/plain;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '自添加合集.txt';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function parseLocalEntries(text){
+  const out = [];
+  text.split(/\r?\n/).forEach(line => {
+    line = line.trim();
+    if(!line) return;
+    if(line.includes('::')){
+      const p = txtSplit(line);
+      if(p[0] === '__local__' && p.length === 5 && /^https?:\/\//i.test(p[3])){
+        out.push({name:p[1], desc:p[2], url:p[3], signUrl:p[4]||''});
+        return;
+      }
+      if(p.length >= 4 && /^https?:\/\//i.test(p[2])){
+        out.push({name:p[0], desc:p[1], url:p[2], signUrl:p[3]});
+        return;
+      }
+      if(p.length >= 3 && /^https?:\/\//i.test(p[2])){
+        out.push({name:p[0], desc:p[1], url:p[2], signUrl:''});
+        return;
+      }
+      if(p.length >= 6 && /^https?:\/\//i.test(p[3])) return; // 主列表 7 段行，不属于自添加合集，跳过
+    }
+    const re = /https?:\/\/[^\s<>"'（）()【】\[\]，。；、]+/gi;
+    const urls = line.match(re);
+    if(!urls) return;
+    urls.forEach((u,i) => {
+      const before = line.slice(0, line.indexOf(u)).trim();
+      let name = '';
+      if(before && i === 0) name = before.replace(/^[-*•\d.、)\s]+/,'').trim().slice(0,40);
+      out.push({name, desc:'', url:u, signUrl:''});
+    });
+  });
+  return out;
+}
+function importLocalFile(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const found = parseLocalEntries(reader.result);
+    if(!found.length){ alert('没识别到链接'); return; }
+    if(!confirm('将替换自添加合集内容，确定？')) return;
+    localItems = found.map(f => ({
+      id: uid(), name: f.name || domainOf(f.url), desc: f.desc||'', url: f.url,
+      signUrl: f.signUrl||'', updatedAt: Date.now()
+    }));
+    saveLocal();
+    alert('已导入 ' + localItems.length + ' 条');
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+/* ---------- 清空 ---------- */
+function clearAll(){
+  if(!items.length) return;
+  if(confirm('确定清空全部 ' + items.length + ' 条链接？（不含自添加合集/墓园）')){
+    items = [];
+    saveAll();
+  }
+}
+
+/* ---------- 初始化 ---------- */
+cleanOnLoad();
+applyTheme();
+if(!storageOk) document.getElementById('storageWarn').style.display = 'block';
+
+render();
+// 首次使用（本机从未保存过主列表）自动拉一次 data.json
+if(items.length === 0 && getLS(KEY) === null){
+  fetchRemote(true);
+}
+
+document.addEventListener('dblclick', (e) => {
+  if(!unlocked && e.target === document.body){ document.getElementById('pwdInput').value = ''; dlgUnlock.showModal(); }
+});
+</script>
+</body>
+</html>
