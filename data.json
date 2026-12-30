@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "title": "公益站和半公益站有签到的导航。\n加群有功能详细解释。\n可以转载本链接。（禁止商用）\n置顶详细声明",
+  "title": "公益站和半公益站有签到的导航。\n加群有功能详细解释。\n1125534154\n可以转载本链接。（禁止商用）\n置顶详细声明",
   "items": [
     {
       "id": "myzgay3yqs4pu",
@@ -58,6 +58,39 @@
       "signUrl": "https://open.jihh985.cc/console"
     },
     {
+      "id": "my9tu3687lat4",
+      "name": "千幻",
+      "desc": "每日签到。20。新站子",
+      "group": "签到",
+      "url": "https://qianhuan.net/register?ref=8JD4DA7F",
+      "signUrl": "https://qianhuan.net/pricing",
+      "aff": "8JD4DA7F",
+      "hidden": false,
+      "updatedAt": 1798616517776
+    },
+    {
+      "id": "my925cmqkfj7u",
+      "name": "酒栈",
+      "desc": "前一日调用次数10签到加公益模型",
+      "group": "条件签到",
+      "url": "https://api3.jiuzhan.top/sign-up?aff=UTrN",
+      "signUrl": "https://api3.jiuzhan.top/profile",
+      "aff": "UTrN",
+      "hidden": false,
+      "updatedAt": 1798656097849
+    },
+    {
+      "id": "my92xw7o7f275",
+      "name": "pui酱",
+      "desc": "签到1，试吃8",
+      "group": "签到",
+      "url": "https://piu.cafe/sign-up?aff=JUSH",
+      "signUrl": "https://piu.cafe/profile",
+      "aff": "JUSH",
+      "hidden": false,
+      "updatedAt": 1798571345748
+    },
+    {
       "id": "my0mjmmgm39pu",
       "name": "arityflow",
       "desc": "老牌公益站。签到。每日注册50人。我没邀请码。app签到更方便。",
@@ -69,37 +102,15 @@
       "signUrl": ""
     },
     {
-      "id": "my925cmqkfj7u",
-      "name": "酒栈",
-      "desc": "签到加公益模型",
-      "group": "签到",
-      "url": "https://api3.jiuzhan.top/sign-up?aff=UTrN",
-      "signUrl": "https://api3.jiuzhan.top/profile",
-      "aff": "UTrN",
-      "hidden": false,
-      "updatedAt": 1798570014002
-    },
-    {
       "id": "mycrm57wcss8s",
       "name": "肖恩",
-      "desc": "试吃加邀请码7000多积分，签到",
+      "desc": "试吃加邀请码7000多积分，签到。新用户有无限畅玩几天来着好像",
       "url": "https://chaopai.org/register?code=7Z63MV",
       "aff": "7Z63MV",
-      "updatedAt": 1798637833539,
+      "updatedAt": 1798656718904,
       "group": "签到",
       "hidden": false,
       "signUrl": "https://chaopai.org/"
-    },
-    {
-      "id": "my9tu3687lat4",
-      "name": "千幻",
-      "desc": "每日签到。20。新站子",
-      "group": "签到",
-      "url": "https://qianhuan.net/register?ref=8JD4DA7F",
-      "signUrl": "https://qianhuan.net/pricing",
-      "aff": "8JD4DA7F",
-      "hidden": false,
-      "updatedAt": 1798616517776
     },
     {
       "id": "my92altqrt1fo",
@@ -122,17 +133,6 @@
       "aff": "wtNX",
       "hidden": false,
       "updatedAt": 1798570578334
-    },
-    {
-      "id": "my92xw7o7f275",
-      "name": "pui酱",
-      "desc": "签到1，试吃8",
-      "group": "签到",
-      "url": "https://piu.cafe/sign-up?aff=JUSH",
-      "signUrl": "https://piu.cafe/profile",
-      "aff": "JUSH",
-      "hidden": false,
-      "updatedAt": 1798571345748
     },
     {
       "id": "myd5o04u9zbuj",
@@ -198,6 +198,72 @@
       "aff": "xo8o",
       "hidden": false,
       "updatedAt": 1798638955819
+    },
+    {
+      "id": "myagtt45zrbb9",
+      "name": "宅恋",
+      "desc": "需要前一日调用10次才可签到",
+      "group": "条件签到",
+      "url": "https://az.zlapi.pro/",
+      "signUrl": "",
+      "aff": "",
+      "hidden": false,
+      "updatedAt": 1798655774536
+    },
+    {
+      "id": "myahdhgakfqob",
+      "name": "狸猫",
+      "desc": "有签到",
+      "group": "签到",
+      "url": "https://limao-api.com/sign-up?aff=FNdX",
+      "signUrl": "https://limao-api.com/profile",
+      "aff": "FNdX",
+      "hidden": false,
+      "updatedAt": 1798656053914
+    },
+    {
+      "id": "myaho2yu1zb66",
+      "name": "NOVA",
+      "desc": "签到。仅qq邮箱注册",
+      "group": "签到",
+      "url": "https://once.novai.su/sign-up?aff=QT17",
+      "signUrl": "https://once.novai.su/",
+      "aff": "QT17",
+      "hidden": false,
+      "updatedAt": 1798656675113
+    },
+    {
+      "id": "myaigrokhzxqa",
+      "name": "猫猫",
+      "desc": "签到，免费ds4.1flash，邀请链接50积分",
+      "group": "签到",
+      "url": "https://maomaochat.com/?aff=rE4t",
+      "signUrl": "https://maomaochat.com/",
+      "aff": "rE4t",
+      "hidden": false,
+      "updatedAt": 1798658083608
+    },
+    {
+      "id": "myair3uo44c1b",
+      "name": "培养皿",
+      "desc": "签到，试吃1.6。新站赏味期",
+      "group": "签到",
+      "url": "https://peiyangmin.xyz/sign-up?aff=BXF7W6ZFVU4Q",
+      "signUrl": "https://peiyangmin.xyz/profile",
+      "aff": "BXF7W6ZFVU4Q",
+      "hidden": false,
+      "updatedAt": 1798658408065
+    },
+    {
+      "id": "myajvtpjhv740",
+      "name": "梦语言",
+      "desc": "试吃 0.5，签到。元旦福利模型。生图",
+      "group": "签到",
+      "url": "https://yumetalk.cloud/register?aff=ETaB",
+      "signUrl": "https://yumetalk.cloud/profile",
+      "aff": "ETaB",
+      "hidden": false,
+      "updatedAt": 1798660268839
     }
   ],
   "localItems": [],
@@ -208,18 +274,20 @@
     "签到",
     "无签到",
     "其他合集",
-    "未分组"
+    "未分组",
+    "条件签到"
   ],
   "collapsed": {
-    "声明": false,
-    "签到": true,
+    "声明": true,
+    "签到": false,
     "无签到": true,
     "其他合集": true,
     "未分组": true,
+    "条件签到": false,
     "": true,
-    "__local__": true,
+    "__local__": false,
     "__grave__": true,
-    "__failed__": true
+    "__failed__": false
   },
   "theme": "dark"
 }

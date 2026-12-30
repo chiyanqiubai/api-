@@ -29,7 +29,7 @@
   .searchbar input:focus{border-color:var(--pri)}
   .toolbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
   button{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--txt);
-         padding:6px 10px;border-radius:8px;font-size:13px}
+         padding:6px 10px;border-radius:8px;font-size:13px;font-family:inherit}
   button:hover{border-color:var(--pri);color:var(--pri)}
   button:disabled{opacity:.35;cursor:default}
   button.primary{background:var(--pri);color:#fff;border-color:var(--pri)}
@@ -42,7 +42,7 @@
   .group-head .arrow{font-size:12px;color:var(--sub);transition:transform .15s;display:inline-block}
   .group-head.collapsed .arrow{transform:rotate(-90deg)}
   .group-head .count{font-size:11.5px;color:var(--sub);font-weight:400}
-  .group-tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .group-tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center}
   .group-tools button{padding:5px 9px;font-size:12px}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;
@@ -100,10 +100,106 @@
   .transfer-row{display:flex;gap:8px;margin-top:2px}
   .transfer-row button{flex:1}
   .update-box{margin-top:8px;display:flex;flex-direction:column;gap:4px}
+
+  /* ---------- 缩略图模式（扁小卡片） ---------- */
+  .group.thumb-mode .grid{
+    grid-template-columns:repeat(auto-fill, minmax(86px, 1fr));
+    gap:6px;
+  }
   @media (max-width:420px){
     body{padding:10px}
-    .grid{grid-template-columns:1fr}
+    .group:not(.thumb-mode) .grid{grid-template-columns:1fr}
+    .group.thumb-mode .grid{grid-template-columns:repeat(3, minmax(0,1fr));gap:5px}
   }
+  .group.thumb-mode .card{
+    aspect-ratio:auto;
+    min-height:0;
+    padding:6px 6px 5px;
+    gap:2px;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    overflow:hidden;
+    cursor:pointer;
+    border-radius:8px;
+  }
+  .group.thumb-mode .card .card-head{
+    width:100%;
+    justify-content:center;
+    align-items:center;
+    gap:0;
+  }
+  .group.thumb-mode .card-head .name{
+    flex:1;
+    font-size:12px;
+    font-weight:600;
+    line-height:1.2;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    text-align:center;
+    word-break:normal;
+  }
+  .group.thumb-mode .card:not(.expanded) .desc,
+  .group.thumb-mode .card:not(.expanded) .aff,
+  .group.thumb-mode .card:not(.expanded) .meta,
+  .group.thumb-mode .card:not(.expanded) .go,
+  .group.thumb-mode .card:not(.expanded) .ops,
+  .group.thumb-mode .card:not(.expanded) .hidden-tag,
+  .group.thumb-mode .card:not(.expanded) .sort-ops{
+    display:none;
+  }
+  .group.thumb-mode .card .checkin-tag{
+    align-self:center;
+    margin-top:1px;
+    font-size:10.5px;
+    font-weight:700;
+    line-height:1.25;
+    padding:1px 6px;
+    border-radius:999px;
+    white-space:nowrap;
+  }
+  .group.thumb-mode .card .checkin-tag.todo{
+    color:var(--sub);
+    background:var(--bg);
+  }
+  /* 编辑模式点开后的单张卡片：恢复原状，占满整行 */
+  .group.thumb-mode .card.expanded{
+    grid-column: 1 / -1;
+    padding:10px;
+    align-items:stretch;
+    justify-content:flex-start;
+    text-align:left;
+    gap:6px;
+    cursor:default;
+    overflow:visible;
+  }
+  .group.thumb-mode .card.expanded .card-head{
+    justify-content:space-between;
+    align-items:flex-start;
+  }
+  .group.thumb-mode .card.expanded .card-head .name{
+    text-align:left;
+    white-space:normal;
+    overflow:visible;
+    text-overflow:clip;
+    font-size:14px;
+    word-break:break-all;
+  }
+  .group.thumb-mode .card.expanded .desc{display:block}
+  .group.thumb-mode .card.expanded .aff{display:block}
+  .group.thumb-mode .card.expanded .meta{display:block;margin-top:2px}
+  .group.thumb-mode .card.expanded .go{display:block}
+  .group.thumb-mode .card.expanded .ops{display:flex}
+  .group.thumb-mode .card.expanded .sort-ops{display:flex}
+  .group.thumb-mode .card.expanded .hidden-tag{display:block}
+  .group.thumb-mode .card.expanded .checkin-tag{
+    align-self:flex-end;
+    font-size:13px;
+    padding:2px 8px;
+  }
+
+  #nl-badge-frame { display: none !important; }
 </style>
 </head>
 <body>
@@ -257,6 +353,7 @@ const LOCAL_KEY = 'checkin_local_items_v2';
 const LOCAL_UNLOCK_KEY = 'checkin_local_unlock_v2';
 const GRAVE_KEY = 'checkin_graveyard_v2';
 const CHECKIN_KEY = 'checkin_log_v2';
+const THUMB_KEY = 'checkin_thumb_v2';
 const EDIT_PASSWORD = 'baiduyaisnamecyq';
 const LOCAL_PASSWORD = '密码';
 const AUTH_KEY = 'checkin_auth';
@@ -286,6 +383,7 @@ let pageTitle = getLS(TITLE_KEY) || '签到导航';
 let collapsed = safeParse(getLS(COLL_KEY), {});
 let groupOrder = safeParse(getLS(GORDER_KEY), []);
 let theme = getLS(THEME_KEY) || 'light';
+let thumbMode = getLS(THUMB_KEY) === '1';
 let keyword = '';
 let editingId = null;
 let editingType = 'item';
@@ -452,6 +550,27 @@ function expandAll(){
   collapsed = {};
   setLS(COLL_KEY, '{}');
   render();
+}
+
+/* ---------- 缩略图切换 ---------- */
+function toggleThumbMode(){
+  const oldBtn = document.getElementById('thumbToggleBtn');
+  let beforeY = null;
+  if(oldBtn){
+    const r = oldBtn.getBoundingClientRect();
+    beforeY = r.top + r.height / 2;
+  }
+  thumbMode = !thumbMode;
+  setLS(THUMB_KEY, thumbMode ? '1' : '0');
+  render();
+  if(beforeY !== null){
+    const newBtn = document.getElementById('thumbToggleBtn');
+    if(newBtn){
+      const r2 = newBtn.getBoundingClientRect();
+      const afterY = r2.top + r2.height / 2;
+      window.scrollBy(0, afterY - beforeY);
+    }
+  }
 }
 
 /* ---------- 标题 ---------- */
@@ -690,6 +809,22 @@ function toggleCheckinFail(id, ev){
   setLS(CHECKIN_KEY, JSON.stringify(checkinLog));
   render();
 }
+function handleThumbStatusClick(id, ev){
+  if(ev) ev.stopPropagation();
+  const today = todayStr();
+  const v = checkinLog[id];
+  if(v && v.date === today){
+    if(!v.failed){
+      v.failed = true;
+    }else{
+      delete checkinLog[id];
+    }
+  }else{
+    checkinLog[id] = {date: today, failed: false};
+  }
+  setLS(CHECKIN_KEY, JSON.stringify(checkinLog));
+  render();
+}
 
 /* ---------- 渲染 ---------- */
 function buildCard(it, arr, idx, type){
@@ -698,26 +833,71 @@ function buildCard(it, arr, idx, type){
   const _cl = checkinLog[it.id];
   const _ckToday = (!isGrave && _cl && _cl.date === today) ? _cl : null;
   const card = document.createElement('div');
-  card.className = 'card' + (it.hidden && type==='item' ? ' hidden-card' : '') + (isGrave ? ' grave-card' : '')
-      + (_ckToday && _ckToday.failed ? ' failed-card' : '');
+  card.className = 'card'
+    + (it.hidden && type === 'item' ? ' hidden-card' : '')
+    + (isGrave ? ' grave-card' : '')
+    + (_ckToday && _ckToday.failed ? ' failed-card' : '');
 
   if(!isGrave){
-    // 双击右半部分 → 签到链接
-    let _selBefore = '';
-    card.addEventListener('mousedown', (e) => {
-      if(e.detail === 1) _selBefore = window.getSelection().toString();
-    }, true);
-    card.addEventListener('dblclick', (e) => {
-      if(_selBefore) return;
-      if(e.target.closest('a,button')) return;
-      const rect = card.getBoundingClientRect();
-      if(e.clientX - rect.left > rect.width / 2){
-        if(it.signUrl){
-          window.open(it.signUrl, '_blank', 'noopener');
-          recordCheckin(it.id);
-          try{ window.getSelection().removeAllRanges(); }catch(err){}
+    if(!thumbMode){
+      // 原模式：双击右半部分 → 签到链接
+      let _selBefore = '';
+      card.addEventListener('mousedown', (e) => {
+        if(e.detail === 1) _selBefore = window.getSelection().toString();
+      }, true);
+      card.addEventListener('dblclick', (e) => {
+        if(_selBefore) return;
+        if(e.target.closest('a,button,.checkin-tag,.sort-ops')) return;
+        const rect = card.getBoundingClientRect();
+        if(e.clientX - rect.left > rect.width / 2){
+          if(it.signUrl){
+            window.open(it.signUrl, '_blank', 'noopener');
+            recordCheckin(it.id);
+            try{ window.getSelection().removeAllRanges(); }catch(err){}
+          }
         }
-      }
+      });
+    }else{
+      // 缩略图模式
+      let thumbClickTimer = null;
+      card.addEventListener('click', (e) => {
+        if(e.target.closest('a,button,.checkin-tag,.sort-ops')) return;
+        if(!unlocked){
+          // 只读：点名字直接跳签到
+          const target = it.signUrl || it.url;
+          if(target){
+            window.open(target, '_blank', 'noopener');
+            recordCheckin(it.id);
+          }
+        }else{
+          // 编辑模式：先等一等，如果是双击就不要展开
+          if(thumbClickTimer) clearTimeout(thumbClickTimer);
+          thumbClickTimer = setTimeout(() => {
+            thumbClickTimer = null;
+            card.classList.add('expanded');
+          }, 220);
+        }
+      });
+      card.addEventListener('dblclick', (e) => {
+        if(e.target.closest('a,button,.checkin-tag,.sort-ops')) return;
+        if(!unlocked) return;
+        if(thumbClickTimer){ clearTimeout(thumbClickTimer); thumbClickTimer = null; }
+        if(window.getSelection().toString()) return;
+        const rect = card.getBoundingClientRect();
+        if(e.clientX - rect.left > rect.width / 2){
+          if(it.signUrl){
+            window.open(it.signUrl, '_blank', 'noopener');
+            recordCheckin(it.id);
+            try{ window.getSelection().removeAllRanges(); }catch(err){}
+          }
+        }
+      });
+    }
+  }else if(isGrave && thumbMode){
+    // 墓园卡片在缩略图模式：点一下展开看复活/删除
+    card.addEventListener('click', (e) => {
+      if(e.target.closest('a,button')) return;
+      card.classList.add('expanded');
     });
   }
 
@@ -762,13 +942,27 @@ function buildCard(it, arr, idx, type){
     card.append(h);
   }
 
-  if(!isGrave && _ckToday){
+  if(!isGrave){
+    if(thumbMode){
+      const ck = document.createElement('div');
+      ck.className = 'checkin-tag' + (_ckToday ? (_ckToday.failed ? ' failed' : '') : ' todo');
+      ck.textContent = _ckToday ? (_ckToday.failed ? '❌ 没签上' : '✅ 已签到') : '未签到';
+      ck.onclick = (e) => { e.stopPropagation(); handleThumbStatusClick(it.id, e); };
+      ck.ondblclick = (e) => { e.stopPropagation(); };
+      card.append(ck);
+    }else if(_ckToday){
+      const ck = document.createElement('div');
+      ck.className = 'checkin-tag' + (_ckToday.failed ? ' failed' : '');
+      ck.textContent = _ckToday.failed ? '❌ 没签上' : '✅ 今日已签';
+      ck.title = _ckToday.failed ? '点击恢复为「今日已签」' : '点一下改成「没签上」，可重新去签到';
+      ck.onclick = (e) => { e.stopPropagation(); toggleCheckinFail(it.id, e); };
+      ck.ondblclick = (e) => { e.stopPropagation(); };
+      card.append(ck);
+    }
+  }else if(thumbMode){
     const ck = document.createElement('div');
-    ck.className = 'checkin-tag' + (_ckToday.failed ? ' failed' : '');
-    ck.textContent = _ckToday.failed ? '❌ 没签上' : '✅ 今日已签';
-    ck.title = _ckToday.failed ? '点击恢复为「今日已签」' : '点一下改成「没签上」，可重新去签到';
-    ck.onclick = (e) => { e.stopPropagation(); toggleCheckinFail(it.id, e); };
-    ck.ondblclick = (e) => { e.stopPropagation(); };
+    ck.className = 'checkin-tag todo';
+    ck.textContent = '已删除';
     card.append(ck);
   }
 
@@ -799,46 +993,46 @@ function buildCard(it, arr, idx, type){
   if(type === 'item' && unlocked){
     const btnCopy = document.createElement('button');
     btnCopy.textContent = '复制邀请链接';
-    btnCopy.onclick = () => copyInvite(it);
+    btnCopy.onclick = (e) => { e.stopPropagation(); copyInvite(it); };
     const btnEdit = document.createElement('button');
     btnEdit.textContent = '编辑';
-    btnEdit.onclick = () => openEdit(it.id, 'item');
+    btnEdit.onclick = (e) => { e.stopPropagation(); openEdit(it.id, 'item'); };
     const btnDel = document.createElement('button');
     btnDel.className = 'danger';
     if(confirmDelete[it.id]){
       btnDel.textContent = '确认删除?';
-      btnDel.onclick = () => { delete confirmDelete[it.id]; deleteItem(it.id); };
+      btnDel.onclick = (e) => { e.stopPropagation(); delete confirmDelete[it.id]; deleteItem(it.id); };
     }else{
       btnDel.textContent = '删除';
-      btnDel.onclick = () => askConfirm(it.id);
+      btnDel.onclick = (e) => { e.stopPropagation(); askConfirm(it.id); };
     }
     ops.append(btnCopy, btnEdit, btnDel);
   }else if(type === 'local'){
     const btnEdit = document.createElement('button');
     btnEdit.textContent = '编辑';
-    btnEdit.onclick = () => openEdit(it.id, 'local');
+    btnEdit.onclick = (e) => { e.stopPropagation(); openEdit(it.id, 'local'); };
     const btnDel = document.createElement('button');
     btnDel.className = 'danger';
     if(confirmDelete[it.id]){
       btnDel.textContent = '确认删除?';
-      btnDel.onclick = () => { delete confirmDelete[it.id]; deleteLocalItem(it.id); };
+      btnDel.onclick = (e) => { e.stopPropagation(); delete confirmDelete[it.id]; deleteLocalItem(it.id); };
     }else{
       btnDel.textContent = '删除';
-      btnDel.onclick = () => askConfirm(it.id);
+      btnDel.onclick = (e) => { e.stopPropagation(); askConfirm(it.id); };
     }
     ops.append(btnEdit, btnDel);
   }else if(isGrave){
     const btnRev = document.createElement('button');
     btnRev.textContent = '复活';
-    btnRev.onclick = () => reviveItem(it.id);
+    btnRev.onclick = (e) => { e.stopPropagation(); reviveItem(it.id); };
     const btnPurge = document.createElement('button');
     btnPurge.className = 'danger';
     if(confirmDelete['g_' + it.id]){
       btnPurge.textContent = '确认彻底删除?';
-      btnPurge.onclick = () => { delete confirmDelete['g_' + it.id]; purgeItem(it.id); };
+      btnPurge.onclick = (e) => { e.stopPropagation(); delete confirmDelete['g_' + it.id]; purgeItem(it.id); };
     }else{
       btnPurge.textContent = '彻底删除';
-      btnPurge.onclick = () => askConfirm('g_' + it.id);
+      btnPurge.onclick = (e) => { e.stopPropagation(); askConfirm('g_' + it.id); };
     }
     ops.append(btnRev, btnPurge);
   }
@@ -871,17 +1065,16 @@ function render(){
   };
 
   const list = items.filter(it => (!unlocked && it.hidden) ? false : matchItem(it));
-
   let anyShown = false;
 
-  // 置顶（今日点了「没签上」的卡片）
+  // 置顶
   if(!keyword){
     const _t = todayStr();
     const failedList = list.filter(it => { const v = checkinLog[it.id]; return v && v.date === _t && v.failed; });
     if(failedList.length){
       anyShown = true;
       const fsec = document.createElement('div');
-      fsec.className = 'group';
+      fsec.className = 'group' + (thumbMode ? ' thumb-mode' : '');
       const fCol = collapsed['__failed__'];
       const fhead = document.createElement('div');
       fhead.className = 'group-head' + (fCol ? ' collapsed' : '');
@@ -930,7 +1123,7 @@ function render(){
     if(arr.length === 0 && (!unlocked || keyword || g === '')) return;
     anyShown = true;
     const section = document.createElement('div');
-    section.className = 'group';
+    section.className = 'group' + (thumbMode ? ' thumb-mode' : '');
     const isCol = !keyword && collapsed[g];
     const head = document.createElement('div');
     head.className = 'group-head' + (isCol ? ' collapsed' : '');
@@ -952,13 +1145,13 @@ function render(){
     wrap.append(section);
   });
 
-  // 自添加合集（固定常驻）
+  // 自添加合集
   (function(){
     const showLocal = localUnlocked || unlocked;
-    if(keyword && !showLocal) return; // 搜索时未解锁不显示
+    if(keyword && !showLocal) return;
 
     const section = document.createElement('div');
-    section.className = 'group';
+    section.className = 'group' + (thumbMode ? ' thumb-mode' : '');
 
     if(!showLocal){
       const head = document.createElement('div');
@@ -1010,10 +1203,14 @@ function render(){
       const impBtn = document.createElement('button');
       impBtn.textContent = '导入 TXT';
       impBtn.onclick = () => document.getElementById('localFile').click();
+      const thumbBtn = document.createElement('button');
+      thumbBtn.id = 'thumbToggleBtn';
+      thumbBtn.textContent = thumbMode ? '🔳 原状' : '🔲 缩略图';
+      thumbBtn.onclick = (e) => { e.stopPropagation(); toggleThumbMode(); };
       const fileInput = document.createElement('input');
       fileInput.type = 'file'; fileInput.id = 'localFile'; fileInput.accept = '.txt'; fileInput.hidden = true;
       fileInput.onchange = importLocalFile;
-      tools.append(addBtn, expBtn, impBtn, fileInput);
+      tools.append(addBtn, expBtn, impBtn, thumbBtn, fileInput);
       section.append(tools);
 
       if(filtered.length){
@@ -1043,10 +1240,10 @@ function render(){
     wrap.append(section);
   })();
 
-  // 墓园（最下方，只读也显示，有内容才显示，搜索时隐藏）
+  // 墓园
   if(graveyard.length && !keyword){
     const section = document.createElement('div');
-    section.className = 'group';
+    section.className = 'group' + (thumbMode ? ' thumb-mode' : '');
     const isCol = collapsed['__grave__'];
     const head = document.createElement('div');
     head.className = 'group-head' + (isCol ? ' collapsed' : '');
@@ -1342,7 +1539,7 @@ function parseLocalEntries(text){
         out.push({name:p[0], desc:p[1], url:p[2], signUrl:''});
         return;
       }
-      if(p.length >= 6 && /^https?:\/\//i.test(p[3])) return; // 主列表 7 段行，不属于自添加合集，跳过
+      if(p.length >= 6 && /^https?:\/\//i.test(p[3])) return;
     }
     const re = /https?:\/\/[^\s<>"'（）()【】\[\]，。；、]+/gi;
     const urls = line.match(re);
@@ -1390,7 +1587,6 @@ applyTheme();
 if(!storageOk) document.getElementById('storageWarn').style.display = 'block';
 
 render();
-// 首次使用（本机从未保存过主列表）自动拉一次 data.json
 if(items.length === 0 && getLS(KEY) === null){
   fetchRemote(true);
 }
@@ -1400,5 +1596,4 @@ document.addEventListener('dblclick', (e) => {
 });
 </script>
 </body>
-  <style>#nl-badge-frame{display:none!important}</style>
 </html>
